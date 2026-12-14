@@ -1,0 +1,32 @@
+# Redacted Research Trajectory — PC-90036
+
+All timestamps are in UTC. Machine-specific paths, hostnames, and personal identifiers have been redacted.
+
+## Session Timeline
+
+- **`2026-12-14T05:10:00Z` — Problem intake & competition baseline.**
+  Reviewed OpenRSI Physics Commons `#726` (`PC-90036`: *Maximin orientation of four L-shaped gravitational-wave detectors*) and existing submission `#877` (certified rational lower bound `406951/1000000` and qualitative upper bound `m_* < 1/sqrt(5)` with zero quantitative upper bound below `1/sqrt(5)`). Confirmed the `5`-dimensional $\operatorname{Sym}_0(3)$ representation, rank-$\le 4$ Gram operator $G = \sum_{i=1}^4 D_i D_i^T$ with $\operatorname{tr}(G) = 2$, and canonical kernel eigenbasis $K(\alpha) = \sin\alpha\, e_0 + \cos\alpha\, e_1$, $\alpha \in [0, \pi/6]$.
+
+- **`2026-12-14T05:28:00Z` — Theorem 1 (closed-form 4-line kernel-angle bound).**
+  Constructed the explicit pair of unit-Frobenius polarization tensors $H_\pm(u) = \frac{1}{2} u e_0 + \frac{\sqrt{3}}{2} e_1 \pm \frac{1}{2}\sqrt{1 - u^2}\, e_2 \in \mathcal{M}$. Equating the $G_{00}$ and $G_{11}$ weights selected the unique strictly increasing root $u_0(\alpha) = (\sqrt{3}\sin\alpha\cos\alpha + \sqrt{2 - 4\sin^2\alpha}) / (1 + \cos^2\alpha)$, giving the elementary universal ceiling $m(G)^2 \le (1 - u_0(\alpha)^2) / (3 - u_0(\alpha)^2)$ for all rank-$\le 4$ trace-free networks (even without $\det(D_i) = 0$). Immediately proved every global maximizer satisfies $\alpha < 52/625\text{ rad} \approx 4.7670^\circ$ and reduced global upper-bound certification at $m = 87/200$ to the narrow band $\alpha \in [0, 27/1000\text{ rad}]$.
+
+- **`2026-12-14T05:45:00Z` — Exact equatorial Fourier–Schur relaxation & Hadamard obstruction.**
+  Derived the exact equatorial circle polarization projection and integrated Sylvester's Schur complement $(aa(\phi) - m^2)(bb(\phi) - m^2) \ge ab(\phi)^2$ over $\phi \in [0, 2\pi)$ to obtain closed-form upper bounds on $\|G_{11}\|_F^2$, $\|G_{22}\|_F^2$, and $\|C\|_F^2$ via a $16$-direction exact rational Pythagorean polygon and the exact $2\times 2$ coupling quadratic form $Q_\pm$. Constructed the non-L-shaped Hadamard trace-free witness ($G = \operatorname{diag}(4/5, 0, 4/5, 1/5, 1/5)$, $m = 1/\sqrt{5}$, $\sqrt{10}^3 |\det D_i| = 4 \ne 0$), proving that any quantitative upper bound below $1/\sqrt{5}$ must explicitly exploit the non-convex determinantal constraint $\det(D_i) = 0$.
+
+- **`2026-12-14T06:05:00Z` — Exact determinant fixed-point identity & symmetry quotient.**
+  Parameterized each detector $D_i = \frac{1}{\sqrt{2}} U_i \in K(\alpha)^\perp$ via $(p_i, \phi_i, \theta_i)$ with $\theta_i = 2\phi_i + \frac{\pi}{2} + \delta_i$, $\delta_i \in [-\pi/2, \pi/2]$ (using $U_i \mapsto -U_i$). Derived the exact fixed-point identity $\sin\delta = \sin(2\phi + \delta)[(1 - \cos\alpha)\cos 2\phi + (\sin\alpha/\sqrt{3})(2/p - 3 - \frac{8}{3}(1/p - 1)\sin^2\alpha\sin^2(2\phi + \delta))]$, verified numerically to $1.66 \times 10^{-15}$. Exploited exact $S_4 \times \langle R_y, R_z \rangle \times SO(2)$ symmetries ($p_0 \le p_1, p_2, p_3$, $\phi_0 \in [0, \pi/2]$, $0 = \psi_0 \le \psi_1 \le \psi_2 \le \psi_3 < 2\pi$) and spectral–Frobenius invariance of $\Phi_{3/2, 7/20}(\mathcal{N})$ under $(\phi_i, \theta_i) \mapsto (\phi_i - \phi_0, \theta_i - 2\phi_0)$.
+
+- **`2026-12-14T06:22:00Z` — Dead ends resolved during branch-and-bound engineering.**
+  1. *Linear-dual sagitta gap:* A pure linear dual over unconstrained $p_i \in [0, 1]$ had a $0.15$ duality gap near regular configurations because $\operatorname{conv}\{(p, \sqrt{p(1-p)})\}$ drops below the curve. Resolved by combining direct $4\times 4$ pairwise $M_{ij}$ intervals (`Bound 2`), a $10$-vector Cauchy–Schwarz dual with $1$-D Lagrangian multiplier $\nu$ and exact `min_1d_exact_int` (`Bound 3`), and Weyl/Schur–Horn + quadratic ball $R_k^2$ pruning.
+  2. *Dimension & branching overhead:* Early prototypes splitting $4$ free $\delta_i$ dimensions ($11$D) or absolute $\phi_0..\phi_3$ angles stalled beyond $15\text{M}$ boxes. Replacing free $\delta_i$ with a $3$-iteration set-inclusion interval contraction starting from $[-\pi/2, \pi/2]$ (requiring no root-uniqueness lemma) plus first-order sensitivity branching across relative angles $\psi_1..\psi_3$, $p_0..p_3$, $\phi_0$, and $\alpha$ reduced total search volume dramatically.
+
+- **`2026-12-14T06:45:00Z` — Zero-float `__int128` verifier implementation & self-audit.**
+  Implemented `certify_slices.py` in pure Python `fractions.Fraction` + `math.isqrt` and `certify_int128.cpp` in pure C++17 `int64_t`/`__int128` (zero `float`, zero `double`, zero `<cmath>`, zero `libm`), with a startup-verified $M = 4096$ degree-$18$ alternating-Taylor trigonometric table and exact midpoint angle-addition `min_Acos_Bsin`. Caught and fixed two edge cases during code audit:
+  1. Clamped `SIN_LO[0] >= 0` so the exact integer Pythagorean invariant holds at $k = 0$.
+  2. Replaced non-dyadic ball centers ($0.24, 0.22, 0.20$) with exact dyadic rationals ($31/128, 7/32, 13/64$) so `p0 * 2^30` has zero rounding error, and hardened `min_1d_exact_int` for degenerate intervals `plo == phi_p`.
+
+- **`2026-12-14T08:04:00Z` — Theorem 2 (Axisymmetric Non-Optimality) Farkas–Lagrangian breakthrough.**
+  Initial axisymmetric ($\alpha = 0$) B&B without coupled separable duals stalled at $5\text{M}$ boxes. Diagnosed via global differential evolution that the exact $3$-inequality Fourier–Schur relaxation at $\alpha = 0$ has maximum $m = 0.40515 < 4069/10000 < 406951/1000000$. Exploited strict concavity of $f(S) = 2(4 - S - 16m^2)(S - 4m^2)$ ($f''(S) = -4 < 0$) to linearize $f(S) \le f(S_c) + f'(S_c)(S - S_c)$ and form exact $1$-D separable Farkas combinations $w_4 L_4 + w_2 L_2 + w_{13} L_{13}$ minimized via `min_1d_exact_int`. Theorem 2 ($\alpha = 0 \implies m \le 4069/10000$) then certified completely (`rem = 0`) in $2,490,543$ zero-float `__int128` boxes ($12.82\text{ s}$).
+
+- **`2026-12-14T08:12:00Z` — Final clean-room verification, negative controls, figures, and paper packaging.**
+  Ran full zero-float `verify_all.py` (Theorems 1, 2, 3 + $6/6$ adversarial negative controls + zero-float static source audit) and independent NumPy/SciPy `independent_crosscheck.py` ($6/6$ checks), generated publication figures, visually inspected all pages of `paper.pdf`, validated interactive Chinese H5 `report.html` via `node --check`, and sealed `SHA256SUMS`.

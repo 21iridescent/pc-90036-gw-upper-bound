@@ -1,0 +1,53 @@
+==============================================================================
+PC-90036 END-TO-END ZERO-FLOAT VERIFICATION SUITE
+==============================================================================
+[PASS] Audit 1: certify_int128.cpp contains ZERO float, double, or <cmath> tokens.
+
+--- Stage 1: Exact Rational Theorem 1 & Slice Certification (fractions.Fraction) ---
+=== ZERO-FLOAT EXACT RATIONAL CERTIFICATION (OUTWARD-ROUNDED) ===
+[PASS] Thm 1 (#877): alpha >= 52/625 rad (4.7670 deg) => m^2 <= 0.165581213 < 0.165609116
+
+[PASS] Thm 1 (87/200 (0.435)): alpha >= 27/1000 rad (1.5470 deg) => m^2 <= 0.189221871 < 0.189225000
+  [0.000, 0.573] deg (k=3.5, p0=31/128): UB=1.620323, R2=0.066855, p in [0.0766,0.4471], sum_p in [0.7569,0.9724]
+  [0.573, 1.089] deg (k=4.0, p0=7/32): UB=1.617904, R2=0.048470, p in [0.0708,0.4208], sum_p in [0.7569,0.8962]
+  [1.089, 1.547] deg (k=4.5, p0=13/64): UB=1.614792, R2=0.026667, p in [0.0785,0.3535], sum_p in [0.7569,0.8241]
+
+Wrote slices_certified.json in 10.08s (ZERO floating-point operations in proof!)
+[PASS] Exact zero-gap rational partition of [0, 27/1000 rad] verified.
+
+--- Stage 2: Compiling Zero-Float C++17 __int128 Verifier ---
+[PASS] Compiled certify_int128.cpp with -O3 -std=c++17 (exit 0).
+
+--- Stage 3: Theorem 3 (Global Upper Bound m_* <= 87/200 = 0.435, __int128) ---
+Zero-float __int128 trig table (M=4096) & algebraic constants self-verified!
+[m0435_s1] PROVED (ZERO-FLOAT __int128)!! | nodes=868704 cert=434462 pruned=0 rem=0 t=4.915s
+[m0435_s2] PROVED (ZERO-FLOAT __int128)!! | nodes=4754726 cert=2377473 pruned=0 rem=0 t=27.233s
+[m0435_s3] PROVED (ZERO-FLOAT __int128)!! | nodes=6460378 cert=3230299 pruned=0 rem=0 t=43.756s
+ALL SLICES 100% CERTIFIED WITH ZERO FLOATING-POINT ARITHMETIC!
+
+--- Stage 4: Theorem 2 (Axisymmetric Non-Optimality alpha = 0, __int128) ---
+Zero-float __int128 trig table (M=4096) & algebraic constants self-verified!
+[Thm 2 alpha=0 m <= 4069/10000] PROVED (ZERO-FLOAT __int128)!! | nodes=2490543 cert=1242048 pruned=3325 rem=0 t=13.565s
+[PASS] Exact rational chain: Thm 2 UB 4069/10000 < #877 LB 406951/1000000 <= m_* <= Thm 3 UB 87/200 < 1/sqrt(5).
+
+--- Stage 5: Adversarial Negative Controls (6/6) ---
+[PASS] Neg 1: Sub-cutoff alpha = 26/1000 rad rejected (m^2 UB = 0.189627989 >= 0.189225000).
+[PASS] Neg 2: Corrupted non-Pythagorean direction (3/5, 3/5) rejected (norm^2 = 18/25 != 1).
+[PASS] Neg 3: Inflated phi_ub (+0.10) correctly rejected (OPEN, exit != 0).
+[PASS] Neg 4: False Theorem 2 claim (m <= 2/5 = 0.400) correctly rejected (OPEN, exit != 0).
+[PASS] Neg 5: Exact non-L-shaped Hadamard witness achieves m^2 = 1/5 > (87/200)^2 with scaled det = 4 != 0.
+[PASS] Neg 6: Non-dyadic ball center p0 = 24/100 correctly flagged by exact dyadic guard.
+
+==============================================================================
+ALL ZERO-FLOAT PROOFS (THEOREMS 1, 2, 3) AND 6/6 NEGATIVE CONTROLS PASSED in 106.86s!
+==============================================================================
+
+--- Independent Numerical Cross-Check (NumPy/SciPy) ---
+[PASS] Check 1 (Fourier-Schur exact integral identities, 40 trials): max_lhs_err=1.78e-15, max_rhs_err=1.42e-14
+[PASS] Check 2 (Determinant fixed-point identity, 300 trials): max_err=1.66e-15
+[PASS] Check 3 (Theorem 1 on 2,000 random trace-free rank-4 networks): 0 violations, max(m/UB)=0.86773117
+[PASS] Check 4 (Theorem 2 on 2,000 random axisymmetric L-shaped networks): max m = 0.345116 < 4069/10000 = 0.4069
+[PASS] Check 5 (Theorem 3 on 2,000 random L-shaped networks): max m = 0.341774 < 87/200 = 0.435
+[PASS] Check 6 (Non-L-shaped Hadamard witness): m = 0.447215 = 1/sqrt(5) > 87/200, min |det D_i| = 0.015811 > 0
+
+ALL 6 INDEPENDENT CROSS-CHECKS PASSED!

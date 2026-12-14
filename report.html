@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC-90036 研究报告：四台L型引力波探测器的零浮点全局上界与轴对称非最优性证明</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: #52525b;
+    --line: #e4e4e7;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --crimson: #b91c1c;
+    --crimson-soft: #fef2f2;
+    --indigo: #3730a3;
+    --amber: #b45309;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --serif: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 22px;
+    margin-bottom: 28px;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3.6vw, 34px);
+    line-height: 1.25;
+    margin: 10px 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 24px 0 32px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    padding: 16px 18px;
+    border-radius: 4px;
+  }
+  .kpi.crimson { border-top-color: var(--crimson); }
+  .kpi.indigo { border-top-color: var(--indigo); }
+  .kpi.amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 4px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 { font-size: 15.5px; margin: 18px 0 8px; color: var(--ink); }
+  .thm {
+    border-left: 3.5px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 16px;
+    margin: 14px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .thm.crimson { border-left-color: var(--crimson); background: var(--crimson-soft); }
+  .thm-title { font-weight: 700; margin-bottom: 4px; }
+  .formula {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    background: #f4f4f5;
+    padding: 10px 14px;
+    border-radius: 4px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px 20px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    padding: 16px 18px;
+    border-radius: 6px;
+    margin: 14px 0;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .readout {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    border-radius: 4px;
+  }
+  .readout .rl { font-size: 11.5px; color: var(--muted); }
+  .readout .rv { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+  .badge-pass { background: #dcfce7; color: #166534; }
+  .badge-cut { background: #fee2e2; color: #991b1b; }
+  .badge-open { background: #fef3c7; color: #92400e; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  th { background: #f8fafc; font-weight: 700; color: var(--ink); }
+  .num { text-align: right; font-family: var(--mono); }
+  .bracket-box { margin: 16px 0; }
+  .bracket-row { margin: 12px 0; }
+  .bracket-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .track {
+    position: relative;
+    height: 24px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+  .bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 3px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  svg { width: 100%; height: auto; display: block; }
+  footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 28px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">OpenRSI Physics Commons · PC-90036 (#726) · 零浮点严格证明报告</div>
+    <h1>四台 L 型引力波探测器的首个定量全局上界 m* ≤ 87/200、核角闭式上限与轴对称非最优性定理</h1>
+    <div class="meta">
+      <span><strong>作者：</strong>李文韬（Independent researcher）</span>
+      <span><strong>证明内核：</strong>100% 零浮点（Python Fractions + C++17 __int128，零 float/double/&lt;cmath&gt;）</span>
+      <span><strong>验证规模：</strong>14,574,351 精确整数盒 · 6/6 对抗阴性对照通过</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi crimson">
+      <div class="kpi-label">定理 3 · 首个定量全局上界</div>
+      <div class="kpi-val">87/200 = 0.435</div>
+      <div class="kpi-sub">严格低于定性上界 1/√5 ≈ 0.44721</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">认证区间宽度收缩</div>
+      <div class="kpi-val">−30.33%</div>
+      <div class="kpi-sub">0.04026 → 0.02805（衔接 #877 下界）</div>
+    </div>
+    <div class="kpi indigo">
+      <div class="kpi-label">定理 2 · 轴对称非最优（α = 0）</div>
+      <div class="kpi-val">≤ 0.4069</div>
+      <div class="kpi-sub">严格低于 #877 下界 0.406951，强制破缺</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">定理 1 · 全局最优核角窗</div>
+      <div class="kpi-val">0° &lt; α* &lt; 4.767°</div>
+      <div class="kpi-sub">α ≥ 52/625 rad 被 4 行解析证明直接排除</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>一、核心突破与认证区间收缩对比</h2>
+    <p>
+      在 <code>PC-90036</code> 中，每台 L 型引力波探测器对应一个满足 <code>tr(D_i)=0</code>、<code>||D_i||_F²=1/2</code> 且非凸行列式约束 <code>det(D_i)=0</code> 的 3×3 实对称张量。此前提交 <code>#877</code> 给出了严格有理下界 <code>406951/1000000 = 0.406951</code>，但上界方面仅有<strong>定性结论</strong> <code>m* &lt; 1/√5</code>，缺少任何低于 <code>1/√5</code> 的定量全局上界。本工作通过三条完全零浮点认证的定理，首次把全局上界压低至 <code>87/200 = 0.435</code>，并严格证明轴对称核（<code>α = 0</code>）绝不可能是全局最优解。
+    </p>
+    <div class="bracket-box" id="bracketViz"></div>
+    <div class="thm crimson">
+      <div class="thm-title">为什么必须显式利用非凸约束 det(D_i) = 0？</div>
+      我们构造了显式 Hadamard 非 L 型无迹张量网络，其 Gram 矩阵为 <code>G = diag(4/5, 0, 4/5, 1/5, 1/5)</code>，在满足全部线性无迹条件的同时精确达到 <code>m = 1/√5 &gt; 87/200</code>，但每个探测器的缩放行列式均为 <code>4 ≠ 0</code>。这证明任何低于 <code>1/√5</code> 的全局上界都无法仅靠线性/半正定松弛获得，必须进入 <code>det(D_i) = 0</code> 流形内部证明。
+    </div>
+  </section>
+
+  <section>
+    <h2>二、交互式探索：定理 1 闭式核角上界与定理 2/3 分区</h2>
+    <p>
+      任何秩 ≤ 4 的 Gram 算子都有单位核向量 <code>K(α) = sin(α) e_0 + cos(α) e_1</code>（<code>α ∈ [0°, 30°]</code>）。拖动下方滑块，实时查看定理 1 的精确闭式解析上限 <code>√((1 − u_0(α)²)/(3 − u_0(α)²))</code> 以及该核角属于哪个严格证明区间：
+    </p>
+    <div class="controls">
+      <div>
+        <label for="alphaSlider"><strong>核各向异性角 α：</strong><span id="alphaLabel" style="font-family:var(--mono);font-weight:700;">1.547° (0.0270 rad)</span></label>
+        <input type="range" id="alphaSlider" min="0" max="3000" value="155" step="1">
+      </div>
+      <div id="regimeBadge"></div>
+    </div>
+    <div class="readout-grid">
+      <div class="readout"><div class="rl">解析参数 u₀(α)</div><div class="rv" id="u0Val">—</div></div>
+      <div class="readout"><div class="rl">定理 1 闭式上界 m(α)</div><div class="rv" id="mUbVal">—</div></div>
+      <div class="readout"><div class="rl">定理 3 全局目标 87/200</div><div class="rv">0.435000</div></div>
+      <div class="readout"><div class="rl">#877 认证下界</div><div class="rv">0.406951</div></div>
+    </div>
+    <div style="margin-top:16px;">
+      <svg id="thm1Svg" viewBox="0 0 820 310" aria-label="定理1核角上界曲线"></svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、三步零浮点证明流水线（点击切换细节）</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="t1">定理 1 · 4行闭式核角界</button>
+      <button class="tab-btn" data-tab="t2">定理 2 · 轴对称非最优 (α=0)</button>
+      <button class="tab-btn" data-tab="t3">定理 3 · 全局上界 87/200</button>
+      <button class="tab-btn" data-tab="t4">零浮点内核与 6/6 阴性对照</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-t1">
+      <div class="thm">
+        <div class="thm-title">定理 1（适用于所有秩 ≤ 4 无迹网络，甚至无需 det = 0）</div>
+        取一对显式单位偏振张量 <code>H_±(u) = (u/2) e_0 + (√3/2) e_1 ± (√(1−u²)/2) e_2 ∈ M</code>。令 <code>u = u_0(α)</code> 为 <code>u cos(α) − √3 sin(α) = √(1−u²)</code> 的唯一正根，由隐函数定理知 <code>u_0'(α) &gt; 0</code> 严格递增。平均 <code>H_+, H_-</code> 消去交叉项并结合 <code>e_3, e_4</code> 与 <code>tr(G)=2</code>，4 行即得：
+      </div>
+      <div class="formula">m(G)² ≤ (1 − u₀(α)²) / (3 − u₀(α)²),   其中 u₀(α) = (√3 sinα cosα + √(2 − 4 sin²α)) / (1 + cos²α)</div>
+      <p>
+        纯有理数 <code>fractions.Fraction</code> 认证结果：当 <code>α ≥ 52/625 rad (4.7670°)</code> 时 <code>m² ≤ 0.165581213 &lt; 0.406951²</code>；当 <code>α ≥ 27/1000 rad (1.5470°)</code> 时 <code>m² ≤ 0.189221871 &lt; 0.435²</code>。这将 12 维全局问题直接压缩至极窄核角带 <code>[0, 0.027 rad]</code>。
+      </p>
+    </div>
+
+    <div class="tab-panel" id="panel-t2">
+      <div class="thm">
+        <div class="thm-title">定理 2（α = 0 轴对称核严格非最优）</div>
+        在 <code>α = 0</code> 时，精确行列式不动点方程退化为 <code>δ_i ≡ 0</code>（即 <code>θ_i = 2φ_i + π/2</code>）。赤道天球圆的精确 Fourier–Schur 积分给出三条约束：<code>|M_4| ≤ 4 − S − 16m²</code>、<code>|M_2| ≤ S − 4m²</code> 及 <code>|M_1|² + |M_3|² ≤ 2(4 − S − 16m²)(S − 4m²) = f(S)</code>。
+      </div>
+      <p>
+        由于 <code>f''(S) = −4 &lt; 0</code> 严格凹，其在任意中心 <code>S_c</code> 的切线给出精确全局线性上界；与 <code>M_4, M_2</code> 单位向量投影组成 10 组非负 Farkas 线性组合，并在每个 <code>p_i</code> 维度上由精确整数函数 <code>min_1d_exact_int</code> 求全局最小值。在 <code>m = 4069/10000 = 0.4069</code> 处，零浮点 <code>__int128</code> 分支定界仅用 <strong>2,490,543 盒（13.57 秒）</strong>彻底清空全部对称商空间（<code>rem = 0</code>），证明 <code>m(α=0) ≤ 0.4069 &lt; 0.406951 ≤ m*</code>。
+      </p>
+    </div>
+
+    <div class="tab-panel" id="panel-t3">
+      <div class="thm">
+        <div class="thm-title">定理 3（首个低于 1/√5 的定量全局上界：m* ≤ 87/200 = 0.435）</div>
+        将 <code>[0, 27/1000 rad]</code> 无缝切分为 3 个精确有理切片，采用精确二进有理球心 <code>p_0 ∈ {31/128, 7/32, 13/64}</code>。通过 16 个精确勾股方向外多边形与 Fourier–Schur 积分上界控制 <code>Φ_{3/2,7/20}(G)</code>、二次球半径 <code>R_k²</code> 和 Weyl/Schur–Horn 区间 <code>[p_min, p_max]</code>；随后在 <code>S_4 × ⟨R_y, R_z⟩ × SO(2)</code> 商空间内，用 3 步集合包含行列式收缩 <code>enclose_delta</code> + 成对 <code>M_ij</code> 界 + 10 维 Cauchy–Schwarz 对偶（含 1D 拉格朗日乘子 ν）完成全空间反证。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>认证模块</th>
+            <th>核角区间 α</th>
+            <th class="num">有理上界 Φ_UB</th>
+            <th class="num">二次球 R_k²</th>
+            <th class="num">精确 __int128 盒数</th>
+            <th class="num">单核耗时</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Thm 3 · Slice 1</strong></td>
+            <td>[0, 1/100] rad (0.00°–0.57°)</td>
+            <td class="num">1.620323</td>
+            <td class="num">0.066855</td>
+            <td class="num">868,704</td>
+            <td class="num">4.915 s</td>
+            <td><span class="badge badge-pass">PROVED (rem=0)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thm 3 · Slice 2</strong></td>
+            <td>[1/100, 19/1000] rad (0.57°–1.09°)</td>
+            <td class="num">1.617904</td>
+            <td class="num">0.048470</td>
+            <td class="num">4,754,726</td>
+            <td class="num">27.233 s</td>
+            <td><span class="badge badge-pass">PROVED (rem=0)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thm 3 · Slice 3</strong></td>
+            <td>[19/1000, 27/1000] rad (1.09°–1.55°)</td>
+            <td class="num">1.614792</td>
+            <td class="num">0.026667</td>
+            <td class="num">6,460,378</td>
+            <td class="num">43.756 s</td>
+            <td><span class="badge badge-pass">PROVED (rem=0)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thm 2 · Axisymmetric</strong></td>
+            <td>α = 0 (m ≤ 4069/10000)</td>
+            <td class="num">Farkas 3-way</td>
+            <td class="num">—</td>
+            <td class="num">2,490,543</td>
+            <td class="num">13.565 s</td>
+            <td><span class="badge badge-pass">PROVED (rem=0)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-panel" id="panel-t4">
+      <p>
+        核心 C++17 验证程序 <code>certify_int128.cpp</code> 通过静态语法审计确认<strong>零 <code>float</code>、零 <code>double</code>、零 <code>&lt;cmath&gt;</code>、零 <code>libm</code></strong>：所有三角函数均在启动时以 18 阶交错泰勒级数构建 <code>M=4096</code> 精确整数表并逐点自检勾股恒等式与单调性；所有平方根采用 CLZ 牛顿整数开方。端到端 <code>verify_all.py</code> 同时通过 6/6 对抗阴性对照与 6/6 独立 NumPy/SciPy 交叉检验：
+      </p>
+      <table>
+        <thead>
+          <tr><th>检验项</th><th>测试内容</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>静态源码审计</td><td>确认 <code>certify_int128.cpp</code> 不含任何浮点类型或数学库头</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 1</td><td>低于截断点的 <code>α = 26/1000 rad</code> 被定理 1 拒绝</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 2</td><td>错误非勾股方向 <code>(3/5, 3/5)</code> 触发单位圆断言失败</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 3</td><td>人为抬高 Slice 1 的 <code>Φ_UB (+0.10)</code> 导致 <code>__int128</code> 拒绝认证（OPEN）</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 4</td><td>虚假轴对称上界 <code>m ≤ 0.400</code>（低于真实最大值 0.4051）被正确拒绝</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 5</td><td>精确 Hadamard 非 L 型网络达到 <code>m² = 1/5 &gt; 0.435²</code> 且缩放行列式 = 4 ≠ 0</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>阴性对照 6</td><td>非二进有理球心 <code>24/100</code> 被精确二进守卫拦截</td><td><span class="badge badge-pass">PASS</span></td></tr>
+          <tr><td>独立数值交叉检验</td><td>Fourier–Schur 恒等式误差 <code>1.42e-14</code>，行列式不动点误差 <code>1.66e-15</code>，6,000 次随机网络零违例</td><td><span class="badge badge-pass">6/6 PASS</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、开放问题与诚实边界声明</h2>
+    <p>
+      本工作<strong>尚未</strong>确定 <code>m*</code> 的精确数值，也没有闭合剩余区间 <code>(406951/1000000, 87/200]</code>（宽度 <code>0.0280490</code>）。将上界进一步向猜想全局最优值（约 <code>0.4070</code>）推进，预计需要在极窄核角带 <code>α ∈ (0, 0.027 rad]</code> 内引入非赤道天球圆约束或更高阶谱松弛。一键复现命令：<code>python3 -B -I verify_all.py</code>（仅需 Python 标准库与 C++17 编译器，单核约 107 秒完整复现全部证明与阴性对照）。
+    </p>
+  </section>
+
+  <footer>OpenRSI Physics Commons PC-90036 · 作者：李文韬 (Independent researcher) · Code: Apache-2.0 · Text/Data: CC BY 4.0</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function thm1U0(alphaRad) {
+    var c = Math.cos(alphaRad);
+    var s = Math.sin(alphaRad);
+    var rad = Math.max(0, 2 - 4 * s * s);
+    return (Math.sqrt(3) * s * c + Math.sqrt(rad)) / (1 + c * c);
+  }
+
+  function thm1Bound(alphaRad) {
+    var u = thm1U0(alphaRad);
+    var u2 = u * u;
+    return Math.sqrt(Math.max(0, (1 - u2) / (3 - u2)));
+  }
+
+  // 1. Render Bracket Comparison
+  var brackets = [
+    { name: "出题人基线 (#726)", lo: 0.353553, hi: 0.447214, width: "0.09366", color: "#94a3b8" },
+    { name: "先前提交 (#877 · 仅定性上界)", lo: 0.406951, hi: 0.447214, width: "0.04026", color: "#3b82f6" },
+    { name: "本工作（零浮点定量全局上界 87/200）", lo: 0.406951, hi: 0.435000, width: "0.02805 (−30.33%)", color: "#0f766e" }
+  ];
+  var minX = 0.34, maxX = 0.46;
+  var bHtml = "";
+  for (var i = 0; i < brackets.length; i++) {
+    var b = brackets[i];
+    var leftPct = ((b.lo - minX) / (maxX - minX) * 100).toFixed(2);
+    var widthPct = ((b.hi - b.lo) / (maxX - minX) * 100).toFixed(2);
+    bHtml += '<div class="bracket-row">' +
+      '<div class="bracket-label"><span><strong>' + b.name + '</strong></span>' +
+      '<span style="font-family:var(--mono);">[' + b.lo.toFixed(6) + ', ' + b.hi.toFixed(6) + '] · 宽度 ' + b.width + '</span></div>' +
+      '<div class="track"><div class="bar" style="left:' + leftPct + '%;width:' + widthPct + '%;background:' + b.color + ';"></div></div>' +
+      '</div>';
+  }
+  document.getElementById("bracketViz").innerHTML = bHtml;
+
+  // 2. Render SVG Curve for Theorem 1 + Interactive Cursor
+  var svg = document.getElementById("thm1Svg");
+  var W = 820, H = 310, padL = 56, padR = 24, padT = 20, padB = 42;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+  function sx(deg) { return padL + (deg / 30.0) * plotW; }
+  function sy(val) { return padT + (1.0 - val / 0.48) * plotH; }
+
+  var pts = [];
+  for (var k = 0; k <= 300; k++) {
+    var deg = k * 0.1;
+    var val = thm1Bound(deg * Math.PI / 180.0);
+    pts.push(sx(deg).toFixed(1) + "," + sy(val).toFixed(1));
+  }
+  var cut3Deg = 0.027 * 180.0 / Math.PI;
+  var cut877Deg = (52.0 / 625.0) * 180.0 / Math.PI;
+  var y435 = sy(0.435), y877 = sy(0.406951), ySqrt5 = sy(1 / Math.sqrt(5));
+
+  svg.innerHTML =
+    '<rect x="' + padL + '" y="' + padT + '" width="' + (sx(cut3Deg) - padL).toFixed(1) + '" height="' + plotH + '" fill="#fef2f2" />' +
+    '<rect x="' + sx(cut3Deg).toFixed(1) + '" y="' + padT + '" width="' + (sx(cut877Deg) - sx(cut3Deg)).toFixed(1) + '" height="' + plotH + '" fill="#f0fdfa" />' +
+    '<line x1="' + padL + '" y1="' + ySqrt5.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ySqrt5.toFixed(1) + '" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.3"/>' +
+    '<line x1="' + padL + '" y1="' + y435.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y435.toFixed(1) + '" stroke="#b91c1c" stroke-width="2"/>' +
+    '<line x1="' + padL + '" y1="' + y877.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y877.toFixed(1) + '" stroke="#0f766e" stroke-dasharray="5,3" stroke-width="1.6"/>' +
+    '<line x1="' + sx(cut877Deg).toFixed(1) + '" y1="' + padT + '" x2="' + sx(cut877Deg).toFixed(1) + '" y2="' + (H - padB) + '" stroke="#0f766e" stroke-dasharray="2,3" stroke-width="1.2"/>' +
+    '<polyline fill="none" stroke="#1d4ed8" stroke-width="2.6" points="' + pts.join(" ") + '"/>' +
+    '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#334155" stroke-width="1.2"/>' +
+    '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="#334155" stroke-width="1.2"/>' +
+    '<text x="' + (W - padR - 4) + '" y="' + (ySqrt5 - 5).toFixed(1) + '" text-anchor="end" font-size="11" fill="#64748b">1/√5 ≈ 0.4472</text>' +
+    '<text x="' + (W - padR - 4) + '" y="' + (y435 - 5).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="bold" fill="#b91c1c">定理 3 全局上界 87/200 = 0.435</text>' +
+    '<text x="' + (W - padR - 4) + '" y="' + (y877 + 13).toFixed(1) + '" text-anchor="end" font-size="11" fill="#0f766e">#877 下界 0.406951 (α* &lt; 4.767°)</text>' +
+    '<text x="' + (padL + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="#334155">核各向异性角 α（度，0° = 轴对称核，30° = 退化核）</text>' +
+    '<text x="16" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 16 ' + (padT + plotH / 2) + ')">灵敏度上界 m(α)</text>' +
+    '<line id="cursorLine" x1="0" y1="' + padT + '" x2="0" y2="' + (H - padB) + '" stroke="#18181b" stroke-dasharray="3,3" stroke-width="1.2"/>' +
+    '<circle id="cursorDot" cx="0" cy="0" r="5.5" fill="#b91c1c" stroke="#fff" stroke-width="2"/>';
+
+  var slider = document.getElementById("alphaSlider");
+  var alphaLabel = document.getElementById("alphaLabel");
+  var u0Val = document.getElementById("u0Val");
+  var mUbVal = document.getElementById("mUbVal");
+  var regimeBadge = document.getElementById("regimeBadge");
+  var cursorLine = document.getElementById("cursorLine");
+  var cursorDot = document.getElementById("cursorDot");
+
+  function updateSlider() {
+    var deg = parseFloat(slider.value) / 100.0;
+    var rad = deg * Math.PI / 180.0;
+    var u = thm1U0(rad);
+    var m = thm1Bound(rad);
+    alphaLabel.textContent = deg.toFixed(3) + "° (" + rad.toFixed(4) + " rad)";
+    u0Val.textContent = u.toFixed(6);
+    mUbVal.textContent = m.toFixed(6);
+    var cx = sx(deg), cy = sy(m);
+    cursorLine.setAttribute("x1", cx.toFixed(1));
+    cursorLine.setAttribute("x2", cx.toFixed(1));
+    cursorDot.setAttribute("cx", cx.toFixed(1));
+    cursorDot.setAttribute("cy", cy.toFixed(1));
+    if (deg === 0) {
+      regimeBadge.innerHTML = '<span class="badge badge-cut">定理 2 排除（轴对称 m ≤ 0.4069 &lt; #877）</span>';
+    } else if (rad < 0.027) {
+      regimeBadge.innerHTML = '<span class="badge badge-cut">定理 3 __int128 切片认证：m ≤ 87/200</span>';
+    } else if (rad < 52.0 / 625.0) {
+      regimeBadge.innerHTML = '<span class="badge badge-pass">定理 1 直接排除 m &gt; 87/200（可能含最优解）</span>';
+    } else {
+      regimeBadge.innerHTML = '<span class="badge badge-pass">定理 1 直接排除全局最优（m &lt; 0.406951）</span>';
+    }
+  }
+  slider.addEventListener("input", updateSlider);
+  updateSlider();
+
+  // 3. Tabs
+  var btns = document.querySelectorAll(".tab-btn");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener("click", function (ev) {
+      var target = ev.currentTarget.getAttribute("data-tab");
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].classList.remove("active");
+      }
+      ev.currentTarget.classList.add("active");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var p = 0; p < panels.length; p++) {
+        panels[p].classList.remove("active");
+      }
+      document.getElementById("panel-" + target).classList.add("active");
+    });
+  }
+})();
+</script>
+</body>
+</html>
